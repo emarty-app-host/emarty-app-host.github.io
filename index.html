@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="عمارتي"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>عمارتي - إدارة العمارة</title>
+<style>
+:root{--g:#0f766e;--g2:#14b8a6;--bg:#f4f7f6;--card:#fff;--tx:#10231f;--mu:#62736f;--red:#c0392b;--amb:#b7791f;--ln:#e2eae8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:84px}
+header{background:var(--g);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}header small{opacity:.85}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 1px 3px #0001}
+.stat b{display:block;font-size:20px;margin-top:4px}.stat span{color:var(--mu);font-size:13px}
+.in{color:var(--g)}.out{color:var(--red)}.warn{color:var(--amb)}
+h2{font-size:16px;margin:4px 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.row:last-child{border:0}.row .s{color:var(--mu);font-size:12px;margin-top:2px}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#fde8e6;color:var(--red);white-space:nowrap}
+.badge.ok{background:#dcf5f0;color:var(--g)}
+nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--ln);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{background:none;border:0;font:inherit;font-size:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px;cursor:pointer}
+nav button.on{color:var(--g);font-weight:700}nav svg{width:22px;height:22px}
+nav .fab{background:var(--g);color:#fff;border-radius:50%;width:54px;height:54px;margin-top:-26px;justify-content:center;box-shadow:0 3px 8px #0f766e66}
+.fab svg{width:26px;height:26px}
+button.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.btn.sec{background:#e6f0ee;color:var(--g)}button.btn.dng{background:#fde8e6;color:var(--red)}
+button.btn.sm{padding:6px 10px;font-size:13px}button.btn.block{width:100%}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #cfdad7;border-radius:10px;background:#fff;color:var(--tx)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:#e6f0ee;border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:8px;font:inherit;font-weight:600;color:var(--mu);cursor:pointer}
+.seg button.on{background:#fff;color:var(--g);box-shadow:0 1px 3px #0002}
+.seg button.on.o{color:var(--red)}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.modal>div{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.toast{position:fixed;top:72px;inset-inline:12px;max-width:520px;margin:auto;background:#10231f;color:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:30}
+.toast button{background:#fff2;color:#fff;border:0;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.mic{display:flex;gap:8px}.mic textarea{min-height:56px}
+.mic .btn{width:56px;padding:0;flex:none}.rec{background:var(--red)!important}
+.hint{font-size:12px;color:var(--mu);margin-top:6px}
+.empty{text-align:center;color:var(--mu);padding:24px 8px}
+.bar{height:8px;background:#e6f0ee;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g2)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:start}
+.rcpt{border:2px dashed var(--g);border-radius:12px;padding:14px;text-align:center}
+.rcpt h3{margin:0 0 6px;color:var(--g)}
+#printarea{display:none}
+.hero{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.hero small{opacity:.9}
+.cl{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.cl .it{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--ln);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:var(--tx);text-align:start}
+.cl .ck{width:22px;height:22px;border-radius:50%;border:2px solid #cfdad7;display:grid;place-items:center;font-size:13px;color:#fff;flex:none}
+.cl .it.done .ck{background:var(--g2);border-color:var(--g2)}.cl .it.done b{text-decoration:line-through;color:var(--mu)}
+.cl .it small{display:block;color:var(--mu);font-size:12px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.qa button{background:#fff;border:0;border-radius:14px;padding:14px 10px;font:inherit;font-weight:600;color:var(--tx);box-shadow:0 1px 3px #0001;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:start}
+.qa i{font-style:normal;font-size:22px}
+.lnk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:0;border-radius:14px;padding:14px;margin-bottom:8px;width:100%;font:inherit;font-weight:600;color:var(--tx);box-shadow:0 1px 3px #0001;cursor:pointer;text-align:start}
+.lnk span.i{font-size:22px}.lnk .a{color:var(--mu)}
+.sec-t{font-size:13px;color:var(--mu);margin:14px 4px 8px;font-weight:700}
+.tg{display:flex;background:#e6f0ee;border-radius:99px;padding:3px;margin-bottom:12px}.tg button{flex:1;border:0;background:none;padding:9px;border-radius:99px;font:inherit;font-weight:600;color:var(--mu);cursor:pointer}.tg button.on{background:var(--g);color:#fff}
+.pv{margin:8px 0}.pv .l{display:flex;justify-content:space-between;font-size:14px}
+@media print{body>*:not(#printarea){display:none!important}#printarea{display:block;padding:18px}body{background:#fff;padding:0}}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">عمارتي</h1><small id="sub"></small></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="printarea"></div>
+<script>
+'use strict';
+const KEY='emarty.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const curMonth=()=>today().slice(0,7);
+const AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const monthName=m=>AR_MONTHS[+m.slice(5)-1]+' '+m.slice(0,4);
+const EXP_CATS=['كهرباء','مياه','نظافة','حارس','صيانة','مصعد','إنترنت/اشتراكات','أخرى'];
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg){s.del=s.del||{};s.notices=s.notices||[];s.polls=s.polls||[];s.nums=s.nums||[];s.rules=s.rules||[];s.votes=s.votes||[];s.recur=s.recur||[];s.extra=s.extra||[];s.cats=s.cats||[];s.claims=s.claims||[];s.maints=s.maints||[];s.cfg.flags=s.cfg.flags||{};return s}}catch(e){}
+  return{cfg:{name:'',cur:'ر.س',fee:0,start:curMonth(),setup:false,flags:{}},apts:[],tx:[],notices:[],polls:[],nums:[],rules:[],votes:[],claims:[],maints:[],recur:[],extra:[],cats:[],del:{}}}
+function save(noSync){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('تعذر الحفظ: مساحة التخزين ممتلئة أو التصفح الخاص مفعّل')}
+  if(!noSync)scheduleSync()}
+const fmt=n=>new Intl.NumberFormat('ar-EG-u-nu-latn',{maximumFractionDigits:2}).format(n||0);
+const money=n=>fmt(n)+' '+S.cfg.cur;
+const monthsBetween=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return Math.max(0,(y2-y1)*12+m2-m1+1)};
+function aptStat(a){const start=a.start||S.cfg.start;const due=monthsBetween(start,curMonth())*(+a.fee||0);
+  const paid=S.tx.filter(t=>t.type==='in'&&t.apt===a.id&&!t.ex).reduce((s,t)=>s+t.amount,0);return{due,paid,bal:due-paid,months:(+a.fee?Math.max(0,(due-paid))/a.fee:0)}}
+const aptName=id=>{const a=S.apts.find(x=>x.id===id);return a?('شقة '+a.no):'—'};
+function sum(list,t){return list.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0)}
+function balance(){return sum(S.tx,'in')-sum(S.tx,'out')+(+S.cfg.open||0)}
+const expCats=()=>[...EXP_CATS,...S.cats.map(c=>c.name)];
+
+
+/* ---------- cloud (Supabase) ---------- */
+const SB_URL='https://ogrunulkpyxniqhcbwmg.supabase.co',SB_KEY='sb_publishable_AUogcXXgsZ_0PNTyXjNqbA_Uakht7d9',SESS='emarty.sess';
+let sess=null;try{sess=JSON.parse(localStorage.getItem(SESS))}catch(e){}
+let cloudInfo=JSON.parse(localStorage.getItem('emarty.info')||'null'),syncState=sess?'idle':'off',syncT=null,syncBusy=false;
+function setSess(x){sess=x;if(x)localStorage.setItem(SESS,JSON.stringify(x));else localStorage.removeItem(SESS)}
+async function sb(path,opt={},auth=true){opt.headers=Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},opt.headers||{});
+  if(auth&&sess)opt.headers.Authorization='Bearer '+sess.access_token;else if(!sess||!auth)opt.headers.Authorization='Bearer '+SB_KEY;
+  const r=await fetch(SB_URL+path,opt);let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const m=(j&&(j.msg||j.message||j.error_description||j.error))||('خطأ '+r.status);const e=new Error(m);e.status=r.status;e.code=j&&(j.error_code||j.code);throw e}return j}
+function sessFrom(j){return{access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:j.user.id,email:j.user.email}}
+async function refresh(){if(!sess)return;if(Date.now()<sess.exp)return;try{const j=await sb('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:sess.refresh_token})},false);setSess(sessFrom(j))}catch(e){if(e.status===400||e.status===401||e.status===403){setSess(null);syncState='off'}else throw e}}
+function arErr(e){const m=String(e.message||e);if(/Invalid login/i.test(m))return'الإيميل أو كلمة السر غلط';if(/already registered|already been registered/i.test(m))return'الإيميل ده مسجل قبل كده، جرّب تسجيل الدخول';if(/at least|weak|password/i.test(m)&&/6|short|weak|least/i.test(m))return'كلمة السر ضعيفة: لازم 6 حروف على الأقل';if(/valid email|invalid.*email|email.*invalid/i.test(m))return'اكتب إيميل صحيح';if(/rate limit|too many/i.test(m))return'محاولات كتير، استنى شوية وجرّب تاني';if(/Failed to fetch|NetworkError|Load failed/i.test(m))return'مفيش اتصال بالإنترنت';if(/confirm/i.test(m))return'لازم تأكد الإيميل الأول';return'تعذر: '+m}
+async function authGo(mode,email,pw){const j=await sb(mode==='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pw})},false);
+  if(!j.access_token)throw new Error('confirm email');setSess(sessFrom(j));
+  if(S.owner&&S.owner!==sess.uid){S=load0();S.owner=null;setBld(null)}
+  S.owner=sess.uid;save(true);await bldRefresh();await syncNow(true)}
+function load0(){return{cfg:{name:'',cur:'ر.س',fee:0,start:curMonth(),setup:false,flags:{}},apts:[],tx:[],notices:[],polls:[],nums:[],rules:[],votes:[],claims:[],maints:[],recur:[],extra:[],cats:[],del:{}}}
+function mergeLists(a,b,del){const m=new Map();[...a,...b].forEach(x=>{const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)});return[...m.values()].filter(x=>!(del[x.id]>=(x.u||0)&&del[x.id]>0))}
+function mergeState(l,c){const del=Object.assign({},c.del||{});Object.entries(l.del||{}).forEach(([k,v])=>{if(!(del[k]>v))del[k]=v});
+  const cfg=((c.cfg&&c.cfg.u)||0)>((l.cfg&&l.cfg.u)||0)&&c.cfg.setup?c.cfg:(l.cfg.setup?l.cfg:(c.cfg||l.cfg));
+  return{cfg,apts:mergeLists(l.apts||[],c.apts||[],del),tx:mergeLists(l.tx||[],c.tx||[],del),notices:mergeLists(l.notices||[],c.notices||[],del),polls:mergeLists(l.polls||[],c.polls||[],del),nums:mergeLists(l.nums||[],c.nums||[],del),rules:mergeLists(l.rules||[],c.rules||[],del),del,owner:l.owner}}
+const sig=o=>JSON.stringify([o.cfg,o.apts.map(x=>x.id+':'+(x.u||0)).sort(),o.tx.map(x=>x.id+':'+(x.u||0)).sort(),['notices','polls','nums','rules'].map(k=>(o[k]||[]).map(x=>x.id+':'+(x.u||0)).sort()),Object.keys(o.del||{}).sort()]);
+function scheduleSync(){if(!sess)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)}
+async function syncNow(quiet){if(sess&&BLD&&BLD.status==='active')return syncBld(quiet);if(!sess||syncBusy)return;syncBusy=true;syncState='busy';paintSync();
+  try{await refresh();if(!sess)throw new Error('signed out');
+    const rows=await sb('/rest/v1/ledgers?select=data,updated_at,trial_start,plan&user_id=eq.'+sess.uid);const row=rows[0];
+    if(!row)throw new Error('لم يتم إنشاء حساب البيانات');
+    cloudInfo={trial_start:row.trial_start,plan:row.plan};localStorage.setItem('emarty.info',JSON.stringify(cloudInfo));
+    const cd=(row.data&&row.data.cfg)?row.data:load0();const merged=mergeState(S,cd);const changedLocal=sig(merged)!==sig(S);
+    S=Object.assign(S,merged);S.owner=sess.uid;save(true);
+    if(sig(merged)!==sig(cd)||!row.data||!row.data.cfg){await sb('/rest/v1/ledgers?user_id=eq.'+sess.uid,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data:{cfg:S.cfg,apts:S.apts,tx:S.tx,del:S.del},updated_at:new Date().toISOString()})})}
+    syncState='ok';localStorage.setItem('emarty.last',String(Date.now()));if(changedLocal&&!quiet)render()}
+  catch(e){syncState=(e.message==='signed out')?'off':'err';if(e.message==='signed out')render()}
+  finally{syncBusy=false;paintSync()}}
+function paintSync(){const el=$('#syncb');if(!el)return;el.textContent=({off:'',idle:'☁',busy:'⟳ جاري المزامنة',ok:'☁ تمت المزامنة',err:'⚠ لا توجد مزامنة (أوفلاين)'})[syncState]||''}
+async function delAccount(){if(!confirm('حذف الحساب نهائياً؟ هيتم مسح حسابك وبيانات الدخول بتاعتك من السحابة، ومفيش رجوع.'))return;if(!confirm('تأكيد أخير: الحذف نهائي. تكمل؟'))return;
+  try{await sb('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'});}catch(e){alert('تعذر الحذف. اتأكد من الإنترنت وجرب تاني.');return}
+  setBld(null);setSess(null);localStorage.removeItem(KEY);localStorage.removeItem('emarty.info');cloudInfo=null;S=load();syncState='off';tab='home';render();toast('تم حذف الحساب')}
+function logout(){if(!confirm('تسجيل الخروج؟ هيتم مسح البيانات من الجهاز ده (محفوظة في حسابك على السحابة).'))return;setBld(null);
+  const had=S.cfg.setup&&sess;setSess(null);localStorage.removeItem(KEY);localStorage.removeItem('emarty.info');cloudInfo=null;S=load();syncState='off';tab='home';render()}
+function trialInfo(){if(!cloudInfo||!cloudInfo.trial_start)return null;const st=new Date(cloudInfo.trial_start);const end=new Date(st);end.setMonth(end.getMonth()+3);const days=Math.ceil((end-Date.now())/86400000);return{start:st,end,days,active:days>0,plan:cloudInfo.plan}}
+function trialText(){const t=trialInfo();if(!t)return'';if(t.plan==='paid')return'اشتراك نشط';return t.active?`فترة تجريبية مجانية: متبقي ${t.days} يوم (تنتهي ${t.end.toISOString().slice(0,10)})`:`انتهت الفترة التجريبية المجانية في ${t.end.toISOString().slice(0,10)}. الاشتراك لسه مش مفعّل، تقدر تكمل استخدام التطبيق حالياً.`}
+let authMode='in';
+function authView(){return`<div class="card"><h2 style="text-align:center">عمارتي</h2><p class="hint" style="text-align:center">إدارة العمارة والشهريات والمصروفات. سجّل حسابك وبياناتك تتحفظ وتتزامن على كل أجهزتك.</p>
+<div class="seg" style="margin:12px 0"><button data-am="in" class="${authMode==='in'?'on':''}">تسجيل الدخول</button><button data-am="up" class="${authMode==='up'?'on':''}">حساب جديد</button></div>
+<label>الإيميل</label><input id="a_em" type="email" inputmode="email" autocomplete="email" dir="ltr"><label>كلمة السر${authMode==='up'?' (6 حروف على الأقل)':''}</label><input id="a_pw" type="password" autocomplete="${authMode==='up'?'new-password':'current-password'}" dir="ltr">
+<div id="a_err" class="hint" style="color:var(--red);min-height:18px"></div>
+<button class="btn block" id="a_go">${authMode==='up'?'إنشاء الحساب (3 شهور مجانًا)':'دخول'}</button>
+<button class="btn sec block" id="a_skip" style="margin-top:8px">استخدام بدون حساب (على الجهاز فقط)</button></div>`}
+function bindAuth(){document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{authMode=b.dataset.am;render()});
+  const go=async()=>{const em=$('#a_em').value.trim(),pw=$('#a_pw').value;if(!em||!pw){$('#a_err').textContent='اكتب الإيميل وكلمة السر';return}
+    const b=$('#a_go');b.disabled=true;b.textContent='...';try{await authGo(authMode,em,pw);tab='home';skipAuth=true;render()}catch(e){$('#a_err').textContent=arErr(e);b.disabled=false;b.textContent=authMode==='up'?'إنشاء الحساب (3 شهور مجانًا)':'دخول'}};
+  $('#a_go').onclick=go;$('#a_pw').onkeydown=e=>{if(e.key==='Enter')go()};$('#a_skip').onclick=()=>{skipAuth=true;localStorage.setItem('emarty.skip','1');render()}}
+let skipAuth=!!localStorage.getItem('emarty.skip')||!!sess;
+
+/* ---------- UI state ---------- */
+let tab='home',repMode='month',repMonth=curMonth(),repYear=curMonth().slice(0,4),txFilter='';
+const ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',apts:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',add:'<path d="M12 5v14M5 12h14"/>',rep:'<path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6M9 8h3"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const ICAL={rhome:'home',rnot:'rep',rpoll:'apts',rmore:'more'};
+function icon(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[ICAL[n]||n]+'</svg>'}
+const isRes=()=>BLD&&BLD.status==='active'&&BLD.role==='resident';
+function renderNav(){const t=isRes()?[['rhome','الرئيسية'],['rnot','الإشعارات'],['rpoll','استطلاعات'],['rmore','المزيد']]:[['home','الرئيسية'],['rep','التقارير'],['add','إدخال ذكي'],['more','المزيد']];const grp=isRes()?(['rhome','rnot','rpoll'].includes(tab)?tab:'rmore'):(({repm:'rep',cols:'rep',odue:'rep'})[tab]||(['home','rep','more'].includes(tab)?tab:'more'));
+  $('#nav').innerHTML=t.map(([k,l])=>k==='add'?`<button class="fab" data-t="add" aria-label="تسجيل">${icon(k)}</button>`:`<button data-t="${k}" class="${grp===k?'on':''}">${icon(k)}<span>${l}</span></button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='add'){flag('voice');openEntry()}else{tab=b.dataset.t;render()}})}
+function render(){
+  $('#ttl').textContent=S.cfg.name||'عمارتي';$('#sub').innerHTML=(isRes()?'حساب ساكن':S.cfg.setup?'رصيد العمارة: '+money(balance()):'مرحباً بك')+' <span id="syncb" style="float:left;font-size:12px"></span>';paintSync();
+  renderNav();const app=$('#app');
+  if(!sess&&!skipAuth){$('#nav').innerHTML='';app.innerHTML=authView();bindAuth();return}
+  if(isRes()){if(!VIEWS[tab]||!['rhome','rnot','rpoll','rmore','rnums','rrules','rreq','bld'].includes(tab))tab='rhome';const sub=!['rhome','rnot','rpoll','rmore'].includes(tab);app.innerHTML=(sub?`<button class="btn sec sm" data-back style="margin-bottom:10px">› رجوع</button>`:'')+VIEWS[tab][0]();VIEWS[tab][1]();const bk=app.querySelector('[data-back]');if(bk)bk.onclick=()=>{tab='rmore';render()};window.scrollTo(0,0);return}
+  if(!S.cfg.setup){app.innerHTML=setupView();bindSetup();return}
+  if(!VIEWS[tab])tab='home';const sub=!['home','rep','more'].includes(tab);
+  app.innerHTML=(sub?`<button class="btn sec sm" data-back style="margin-bottom:10px">› رجوع</button>`:'')+VIEWS[tab][0]();
+  VIEWS[tab][1]();const bk=app.querySelector('[data-back]');if(bk)bk.onclick=()=>{tab=({repm:'rep',cols:'rep'})[tab]||'more';render()};window.scrollTo(0,0)}
+
+/* ---------- setup ---------- */
+function setupView(){return`<div class="card"><h2>ابدأ هنا: بيانات العمارة</h2>
+<label>اسم العمارة</label><input id="s_name" placeholder="مثال: عمارة النور">
+<div class="two"><div><label>العملة</label><select id="s_cur"><option>ر.س</option><option>ج.م</option><option>د.إ</option><option>ر.ق</option><option>د.ك</option><option>ر.ع</option><option>د.ب</option></select></div>
+<div><label>الشهرية الافتراضية للشقة</label><input id="s_fee" type="number" inputmode="decimal" placeholder="0"></div></div>
+<label>أول شهر لحساب الشهريات</label><input id="s_start" type="month" value="${curMonth()}">
+<p class="hint">تقدر تغيّر أي حاجة منهم بعدين من الإعدادات. كل بياناتك بتتحفظ على جهازك.</p>
+<button class="btn block" id="s_go" style="margin-top:10px">ابدأ</button></div>`}
+function bindSetup(){$('#s_go').onclick=()=>{const n=$('#s_name').value.trim();if(!n){alert('اكتب اسم العمارة');return}
+  S.cfg={name:n,cur:$('#s_cur').value,fee:+$('#s_fee').value||0,start:$('#s_start').value||curMonth(),setup:true,u:Date.now()};save();tab='apts';render()}}
+
+/* ---------- home ---------- */
+let hm='month';
+function flag(k){if(!S.cfg.flags)S.cfg.flags={};if(!S.cfg.flags[k]){S.cfg.flags[k]=1;S.cfg.u=Date.now();save()}}
+function clItems(){const f=S.cfg.flags||{};return[
+ ['fee','ضبط الشهرية','حدد قيمة الاشتراك الشهري لكل شقة',S.cfg.fee>0||f.fee],
+ ['start','شهر بداية المديونية','من أي شهر نبدأ نحسب الشهريات',f.start],
+ ['apt','أضف أول شقة','سجّل شقق العمارة وسكانها',S.apts.length>0],
+ ['col','سجّل أول تحصيل','سجّل أول دفعة شهرية',S.tx.some(t=>t.type==='in')],
+ ['inv','ادعُ السكان','شارك رابط التطبيق مع السكان',f.inv],
+ ['voice','جرّب الإدخال الصوتي','قول "شقة 3 دفعت 200" وهتتسجل',f.voice],
+ ['rules','اكتب لوائح العمارة','القواعد اللي يلتزم بيها الكل',S.rules.length>0]]}
+function homeView(){const yr=hm==='year';const k=yr?curMonth().slice(0,4):curMonth();const mt=S.tx.filter(t=>t.date.startsWith(k));
+  const over=S.apts.map(a=>({a,...aptStat(a)})).filter(x=>x.bal>0);const cl=clItems();const dn=cl.filter(x=>x[3]).length;
+  const showCl=!S.cfg.hideCL&&dn<cl.length;
+  return`${sess&&trialText()?`<div class="card" style="background:#e6f6f3;font-size:13px">${esc(trialText())}</div>`:''}
+<div class="hero"><small>${esc(S.cfg.name||'')}</small><div style="font-size:20px;font-weight:700;margin-top:2px">أهلاً بك 👋</div><small>${new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</small></div>
+${showCl?`<div class="cl"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">ابدأ هنا</h2><span class="badge ok">${dn} من ${cl.length}</span></div><div class="bar"><i style="width:${Math.round(dn/cl.length*100)}%"></i></div><p class="hint">أكمل الخطوات دي لتجهّز عمارتك</p>${cl.map(x=>`<button class="it ${x[3]?'done':''}" data-cl="${x[0]}"><span class="ck">${x[3]?'✓':''}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}<button class="btn sec sm" data-clhide style="margin-top:10px">إخفاء القائمة</button></div>`:(S.cfg.hideCL&&dn<cl.length?`<p class="hint" style="text-align:center"><a href="#" data-clshow>إظهار خطوات البداية</a></p>`:'')}
+<div class="tg"><button data-hm="month" class="${yr?'':'on'}">شهري</button><button data-hm="year" class="${yr?'on':''}">سنوي</button></div>
+<h2 style="text-align:center">${yr?k:monthName(k)}</h2>
+<div class="grid"><div class="stat"><span>الإيرادات</span><b class="in">${money(sum(mt,'in'))}</b></div><div class="stat"><span>المصروفات</span><b class="out">${money(sum(mt,'out'))}</b></div>
+<div class="stat"><span>رصيد الصندوق</span><b>${money(balance())}</b></div><div class="stat"><span>المتأخرات</span><b class="warn">${over.length} شقة</b></div></div>
+<h2 style="margin-top:16px">إجراءات سريعة</h2>
+<div class="qa"><button data-q="in"><i>💰</i>تسجيل تحصيل</button><button data-q="out"><i>🧾</i>تسجيل مصروف</button><button data-go="apts"><i>🏢</i>الشقق والسكان</button><button data-go="set"><i>⚙️</i>ضبط الشهرية</button><button data-go="notices"><i>📢</i>إرسال إشعار</button><button data-go="polls"><i>🗳️</i>استطلاع رأي</button><button data-go="nums" style="grid-column:1/-1"><i>📞</i>أرقام وخدمات تهمك</button></div>
+<div class="card"><h2>المتأخرات</h2>${over.length?over.sort((x,y)=>y.bal-x.bal).slice(0,6).map(x=>`<div class="row"><div>شقة ${esc(x.a.no)} ${x.a.resident?'- '+esc(x.a.resident):''}<div class="s">${x.a.fee?'حوالي '+Math.ceil(x.bal/x.a.fee)+' شهر':''}</div></div><span class="badge">${money(x.bal)}</span></div>`).join(''):'<div class="empty">مفيش متأخرات 🎉</div>'}</div>
+<div class="card"><h2>آخر العمليات</h2>${txList(S.tx.slice().sort((a,b)=>b.ts-a.ts).slice(0,8),true)}</div>`}
+function shareText(t){try{if(navigator.clipboard)navigator.clipboard.writeText(t)}catch(e){}if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}
+const APPURL=location.protocol.startsWith('http')?location.origin:'__APPURL__';
+function bindHome(){document.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{hm=b.dataset.hm;render()});
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>openEntry({type:b.dataset.q}));
+  const ch=document.querySelector('[data-clhide]');if(ch)ch.onclick=()=>{S.cfg.hideCL=1;S.cfg.u=Date.now();save();render()};const cs=document.querySelector('[data-clshow]');if(cs)cs.onclick=e=>{e.preventDefault();S.cfg.hideCL=0;S.cfg.u=Date.now();save();render()};
+  document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{const k=b.dataset.cl;if(k==='fee'){flag('fee');tab='set';render()}else if(k==='start'){flag('start');tab='set';render()}else if(k==='apt'){tab='apts';render()}else if(k==='col')openEntry({type:'in'});else if(k==='priv'){window.open(APPURL+'/privacy.html','_blank');return}if(k==='inv'){flag('inv');shareText('انضم لإدارة عمارتنا على تطبيق عمارتي: '+APPURL);render()}else if(k==='voice'){flag('voice');openEntry()}else if(k==='rules'){tab='rules';render()}});
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='add')openEntry();else{tab=b.dataset.go;render()}});bindTx()}
+function txList(list,del){if(!list.length)return'<div class="empty">لسه مفيش عمليات</div>';
+  return list.map(t=>`<div class="row"><div><b class="${t.type==='in'?'in':'out'}">${t.type==='in'?'+':'-'}${money(t.amount)}</b><div class="s">${t.type==='in'?aptName(t.apt):esc(t.cat)}${t.note?' · '+esc(t.note):''} · ${t.date}</div></div>
+  <div><button class="btn sm sec" data-rc="${t.id}">إيصال</button> ${del?`<button class="btn sm dng" data-dt="${t.id}">حذف</button>`:''}</div></div>`).join('')}
+function bindTx(){document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>openReceipt(b.dataset.rc));
+  document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{if(confirm('تحذف العملية دي؟')){S.tx=S.tx.filter(t=>t.id!==b.dataset.dt);S.del[b.dataset.dt]=Date.now();save();render()}})}
+
+/* ---------- apartments ---------- */
+function aptsView(){const q=txFilter.toLowerCase();
+  const list=S.apts.filter(a=>!q||(a.no+' '+a.owner+' '+a.resident).toLowerCase().includes(q)).sort((a,b)=>String(a.no).localeCompare(String(b.no),'ar',{numeric:true}));
+  return`<div class="card"><div style="display:flex;gap:8px"><input id="q" placeholder="بحث برقم الشقة أو الاسم" value="${esc(txFilter)}"><button class="btn" id="addApt">+ شقة</button></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec sm" id="bulk">إضافة عدة شقق مرة واحدة</button><button class="btn sec sm" id="impcsv">استيراد من إكسل/CSV</button></div><input type="file" id="csvf" accept=".csv,text/csv,.txt" hidden></div>
+  <div class="card">${list.length?list.map(a=>{const s=aptStat(a);return`<div class="row" data-ap="${a.id}" style="cursor:pointer"><div><b>شقة ${esc(a.no)}</b> ${a.resident?'· '+esc(a.resident):''}<div class="s">${a.owner&&a.owner!==a.resident?'المالك: '+esc(a.owner)+' · ':''}شهرية ${money(a.fee)}</div></div><span class="badge ${s.bal>0?'':'ok'}">${s.bal>0?'متأخر '+money(s.bal):(s.bal<0?'مقدّم '+money(-s.bal):'مسدد')}</span></div>`}).join(''):'<div class="empty">لسه مضفتش شقق</div>'}</div>`}
+function bindApts(){$('#q').oninput=e=>{txFilter=e.target.value;const p=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(p,p)};
+  $('#addApt').onclick=()=>aptForm();document.querySelectorAll('[data-ap]').forEach(r=>r.onclick=()=>aptDetail(r.dataset.ap));
+  $('#bulk').onclick=bulkForm;$('#impcsv').onclick=()=>$('#csvf').click();$('#csvf').onchange=importCsv}
+function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='mdl';m.innerHTML='<div>'+html+'</div>';m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m);return m}
+function closeModal(){const m=$('#mdl');if(m)m.remove()}
+function aptForm(id){const a=S.apts.find(x=>x.id===id)||{no:'',owner:'',resident:'',phone:'',fee:S.cfg.fee,start:S.cfg.start};
+  const m=modal(`<h2>${id?'تعديل شقة':'شقة جديدة'}</h2><label>رقم الشقة</label><input id="f_no" value="${esc(a.no)}"><div class="two"><div><label>اسم الساكن</label><input id="f_res" value="${esc(a.resident)}"></div><div><label>اسم المالك</label><input id="f_own" value="${esc(a.owner)}"></div></div>
+  <label>رقم الجوال</label><input id="f_ph" type="tel" inputmode="tel" value="${esc(a.phone)}"><div class="two"><div><label>الشهرية</label><input id="f_fee" type="number" inputmode="decimal" value="${a.fee}"></div><div><label>تبدأ من شهر</label><input id="f_st" type="month" value="${a.start||S.cfg.start}"></div></div>
+  <button class="btn block" id="f_ok" style="margin-top:14px">حفظ</button>${id?'<button class="btn dng block" id="f_del" style="margin-top:8px">حذف الشقة</button>':''}`);
+  m.querySelector('#f_ok').onclick=()=>{const no=m.querySelector('#f_no').value.trim();if(!no){alert('اكتب رقم الشقة');return}
+    if(S.apts.some(x=>x.no===no&&x.id!==id)){alert('رقم الشقة موجود قبل كده');return}
+    const o={no,resident:m.querySelector('#f_res').value.trim(),owner:m.querySelector('#f_own').value.trim(),phone:m.querySelector('#f_ph').value.trim(),fee:+m.querySelector('#f_fee').value||0,start:m.querySelector('#f_st').value||S.cfg.start};
+    o.u=Date.now();if(id)Object.assign(a,o);else S.apts.push({id:uid(),...o});save();closeModal();render()};
+  const d=m.querySelector('#f_del');if(d)d.onclick=()=>{if(confirm('تحذف الشقة؟ العمليات المسجلة عليها هتفضل في السجل.')){S.apts=S.apts.filter(x=>x.id!==id);S.del[id]=Date.now();save();closeModal();render()}}}
+function bulkForm(){const m=modal(`<h2>إضافة عدة شقق</h2><p class="hint">اكتب كل شقة في سطر: رقم الشقة، اسم الساكن، الجوال (الاسم والجوال اختياريين). الشهرية الافتراضية هتتطبق.</p><textarea id="b_t" rows="8" placeholder="1، أحمد علي، 0500000000&#10;2، محمد سعيد&#10;3"></textarea><button class="btn block" id="b_ok" style="margin-top:12px">إضافة</button>`);
+  m.querySelector('#b_ok').onclick=()=>{let n=0;m.querySelector('#b_t').value.split('\n').forEach(l=>{const p=l.split(/[,،\t;]/).map(x=>x.trim());const no=norm(p[0]||'');if(!no||S.apts.some(a=>a.no===no))return;S.apts.push({id:uid(),no,resident:p[1]||'',owner:p[1]||'',phone:norm(p[2]||''),fee:S.cfg.fee,start:S.cfg.start,u:Date.now()});n++});save();closeModal();toast('تمت إضافة '+n+' شقة');render()}}
+function importCsv(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let n=0;String(r.result).replace(/^\uFEFF/,'').split(/\r?\n/).forEach((l,i)=>{const p=l.split(/[,،;\t]/).map(x=>x.trim().replace(/^"|"$/g,''));const no=norm(p[0]||'');if(!no||(i===0&&isNaN(+no)&&/شقة|رقم|apt|no/i.test(p[0])))return;if(S.apts.some(a=>a.no===no))return;
+  S.apts.push({id:uid(),no,resident:p[1]||'',owner:p[2]||p[1]||'',phone:norm(p[3]||''),fee:+norm(p[4]||'')||S.cfg.fee,start:S.cfg.start,u:Date.now()});n++});save();toast('تم استيراد '+n+' شقة (الأعمدة: رقم الشقة، الساكن، المالك، الجوال، الشهرية)');render()};r.readAsText(f);e.target.value=''}
+function aptDetail(id){const a=S.apts.find(x=>x.id===id);const s=aptStat(a);const tx=S.tx.filter(t=>t.apt===id).sort((x,y)=>y.ts-x.ts);
+  const m=modal(`<h2>شقة ${esc(a.no)}</h2><div class="s" style="color:var(--mu)">${esc(a.resident)}${a.owner&&a.owner!==a.resident?' · المالك: '+esc(a.owner):''} ${a.phone?'· '+esc(a.phone):''}</div>
+  <div class="grid" style="margin:12px 0"><div class="stat"><span>المطلوب حتى الآن</span><b>${money(s.due)}</b></div><div class="stat"><span>المدفوع</span><b class="in">${money(s.paid)}</b></div></div>
+  <div class="stat" style="margin-bottom:12px"><span>${s.bal>0?'المتأخر':'الرصيد'}</span><b class="${s.bal>0?'warn':'in'}">${money(Math.abs(s.bal))}${s.bal<0?' (مقدّم)':''}</b></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="d_pay">تسجيل دفعة</button><button class="btn sec" id="d_ed">تعديل</button>${a.phone&&s.bal>0?'<button class="btn sec" id="d_wa">تذكير واتساب</button>':''}</div>
+  <h2 style="margin-top:16px">الدفعات</h2>${tx.length?tx.map(t=>`<div class="row"><div><b class="in">${money(t.amount)}</b><div class="s">${t.date}${t.note?' · '+esc(t.note):''}</div></div><button class="btn sm sec" data-rc="${t.id}">إيصال</button></div>`).join(''):'<div class="empty">مفيش دفعات</div>'}`);
+  m.querySelector('#d_pay').onclick=()=>{closeModal();openEntry({type:'in',apt:id})};m.querySelector('#d_ed').onclick=()=>{closeModal();aptForm(id)};
+  const w=m.querySelector('#d_wa');if(w)w.onclick=()=>{const t=`السلام عليكم ${a.resident||''}، تذكير ودي: المتبقي على شقة ${a.no} في ${S.cfg.name} هو ${fmt(s.bal)} ${S.cfg.cur}. جزاكم الله خيراً.`;window.open('https://wa.me/'+a.phone.replace(/\D/g,'').replace(/^00/,'')+'?text='+encodeURIComponent(t),'_blank')};
+  m.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>openReceipt(b.dataset.rc))}
+
+/* ---------- smart entry ---------- */
+function norm(s){return String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,'')}
+const CAT_WORDS={'كهرباء':/كهرب|نور|فاتورة الكهرباء/,'مياه':/مياه|ميه|مايه|ماء/,'نظافة':/نظاف|زبال|عامل نظافة/,'حارس':/حارس|بواب|أمن|امن/,'صيانة':/صيان|سباك|كهربائي|تصليح|إصلاح|اصلاح|دهان|دوكو/,'مصعد':/مصعد|أسانسير|اسانسير|الاسانسير/,'إنترنت/اشتراكات':/إنترنت|انترنت|اشتراك/};
+function parseEntry(text){const t=norm(text).trim();if(!t)return null;
+  const isOut=/مصروف|مصاريف|صرفت|صرفنا|دفعنا ل|دفعت ل|دفعت فاتورة|فاتورة|شريت|اشتريت|حساب ال|راتب/.test(t);
+  const apM=t.match(/(?:شق[ةه]|apt|apartment|رقم)\s*(?:رقم\s*)?([0-9a-zA-Z\u0600-\u06FF]{1,4})/i);
+  let aptNo=apM?apM[1]:null;let rest=t;if(apM)rest=t.replace(apM[0],' ');
+  const am=rest.match(/(\d+(?:\.\d+)?)/);const amount=am?+am[1]:0;
+  let type=(apM&&!/^مصروف|صرفت/.test(t))?'in':(isOut?'out':(apM?'in':'out'));
+  if(apM&&/مصروف|صرف|فاتورة|صيانة/.test(t)&&!/دفع|سدد|حصل|استلم|تحصيل|شهري/.test(t))type='out';
+  const o={type,amount,note:'',text:t};
+  if(type==='in'){const a=S.apts.find(x=>String(x.no)===String(aptNo));o.apt=a?a.id:'';o.aptNo=aptNo;}
+  else{let cat='أخرى';for(const[k,r]of Object.entries(CAT_WORDS))if(r.test(t)){cat=k;break}o.cat=cat}
+  return o}
+function openEntry(pre){pre=pre||{};let type=pre.type||'out';
+  const m=modal(`<h2>تسجيل عملية</h2><div class="seg" id="e_seg"><button data-v="in">دفعة من شقة</button><button data-v="out" class="o">مصروف</button></div>
+  <label>الإدخال الذكي: اتكلم أو اكتب</label><div class="mic"><textarea id="e_txt" placeholder="مثال: شقة 3 دفعت 300 ريال&#10;أو: مصروف كهرباء 450"></textarea><button class="btn" id="e_mic" aria-label="ميكروفون"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  <div class="hint" id="e_hint">اكتب أو اتكلم وبعدها راجع الخانات تحت قبل الحفظ.</div>
+  <div id="e_form"></div><button class="btn block" id="e_ok" style="margin-top:14px">حفظ</button>`);
+  const form=m.querySelector('#e_form');
+  function draw(v){v=v||{};form.innerHTML=(type==='in'?`<label>الشقة</label><select id="e_apt"><option value="">اختر الشقة</option>${S.apts.slice().sort((a,b)=>String(a.no).localeCompare(String(b.no),'ar',{numeric:true})).map(a=>`<option value="${a.id}" ${v.apt===a.id?'selected':''}>شقة ${esc(a.no)} ${a.resident?'- '+esc(a.resident):''}</option>`).join('')}</select>`
+    :`<label>البند</label><select id="e_cat">${expCats().map(c=>`<option ${v.cat===c?'selected':''}>${c}</option>`).join('')}</select>`)+
+    `<div class="two"><div><label>المبلغ (${esc(S.cfg.cur)})</label><input id="e_amt" type="number" inputmode="decimal" value="${v.amount||''}"></div><div><label>التاريخ</label><input id="e_date" type="date" value="${v.date||today()}"></div></div><label>ملاحظة (اختياري)</label><input id="e_note" value="${esc(v.note||'')}">`;
+    m.querySelectorAll('#e_seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===type))}
+  const cur=()=>({apt:(m.querySelector('#e_apt')||{}).value,cat:(m.querySelector('#e_cat')||{}).value,amount:+(m.querySelector('#e_amt')||{}).value,date:(m.querySelector('#e_date')||{}).value,note:(m.querySelector('#e_note')||{}).value});
+  draw(pre);
+  m.querySelectorAll('#e_seg button').forEach(b=>b.onclick=()=>{const c=cur();type=b.dataset.v;draw(c)});
+  const txt=m.querySelector('#e_txt');
+  function applyText(){const p=parseEntry(txt.value);if(!p)return;type=p.type;draw({apt:p.apt,cat:p.cat,amount:p.amount,note:'',date:today()});
+    m.querySelector('#e_hint').textContent=(p.type==='in'&&!p.apt&&p.aptNo)?'مش لاقي شقة رقم '+p.aptNo+'، اختارها من القايمة.':'فهمت الجملة. راجع الخانات وبعدين احفظ.'}
+  txt.onchange=applyText;txt.oninput=()=>{clearTimeout(txt._t);txt._t=setTimeout(applyText,600)};
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=m.querySelector('#e_mic');
+  if(!SR){mic.style.display='none';m.querySelector('#e_hint').textContent='الميكروفون مش مدعوم في المتصفح ده. اكتب الجملة، أو استخدم لوحة مفاتيح الموبايل واضغط على ميكروفونها.'}
+  else{let rec=null;mic.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='ar-EG';rec.interimResults=false;mic.classList.add('rec');
+    rec.onresult=e=>{txt.value=Array.from(e.results).map(r=>r[0].transcript).join(' ');applyText()};rec.onerror=e=>{m.querySelector('#e_hint').textContent='تعذر التسجيل: '+(e.error==='not-allowed'?'اسمح للمتصفح باستخدام الميكروفون':e.error)};
+    rec.onend=()=>{rec=null;mic.classList.remove('rec')};rec.start()}}
+  m.querySelector('#e_ok').onclick=()=>{const c=cur();if(!(c.amount>0)){alert('اكتب المبلغ');return}if(type==='in'&&!c.apt){alert('اختر الشقة');return}
+    if(c.amount>=5000&&!confirm('المبلغ كبير: '+money(c.amount)+'. تأكد وسجّل؟'))return;
+    const t={id:uid(),type,amount:c.amount,date:c.date||today(),note:c.note.trim(),ts:Date.now(),u:Date.now()};if(type==='in')t.apt=c.apt;else t.cat=c.cat;
+    S.tx.push(t);save();closeModal();render();toast('تم التسجيل: '+money(t.amount),()=>{S.tx=S.tx.filter(x=>x.id!==t.id);S.del[t.id]=Date.now();save();render()},()=>openReceipt(t.id))}}
+let toastT;function toast(msg,undo,rcpt){const o=$('.toast');if(o)o.remove();const d=document.createElement('div');d.className='toast';d.innerHTML=`<span>${esc(msg)}</span><span>${rcpt?'<button id="t_r">إيصال</button> ':''}${undo?'<button id="t_u">تراجع</button>':''}</span>`;document.body.appendChild(d);
+  if(undo)d.querySelector('#t_u').onclick=()=>{undo();d.remove()};if(rcpt)d.querySelector('#t_r').onclick=()=>{rcpt();d.remove()};clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),undo?9000:4000)}
+function receiptText(t){return t.type==='in'?`إيصال استلام\n${S.cfg.name}\nاستلمنا من شقة ${(S.apts.find(a=>a.id===t.apt)||{}).no||''} مبلغ ${fmt(t.amount)} ${S.cfg.cur}\nالتاريخ: ${t.date}${t.note?'\nملاحظة: '+t.note:''}`:`إيصال مصروف\n${S.cfg.name}\n${t.cat}: ${fmt(t.amount)} ${S.cfg.cur}\nالتاريخ: ${t.date}${t.note?'\nملاحظة: '+t.note:''}`}
+function openReceipt(id){const t=S.tx.find(x=>x.id===id);if(!t)return;const txt=receiptText(t);
+  const m=modal(`<div class="rcpt"><h3>${t.type==='in'?'إيصال استلام':'إيصال مصروف'}</h3><div>${esc(S.cfg.name)}</div><div style="font-size:26px;font-weight:800;margin:10px 0" class="${t.type==='in'?'in':'out'}">${money(t.amount)}</div><div>${t.type==='in'?aptName(t.apt):esc(t.cat)}</div><div class="hint">${t.date}${t.note?' · '+esc(t.note):''}</div></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="r_wa" style="flex:1">مشاركة</button><button class="btn sec" id="r_x" style="flex:1">إغلاق</button></div>`);
+  m.querySelector('#r_x').onclick=closeModal;m.querySelector('#r_wa').onclick=()=>{if(navigator.share)navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}}
+
+/* ---------- reports ---------- */
+function repRange(){return repMode==='month'?repMonth:repYear}
+function repData(){const k=repRange();const tx=S.tx.filter(t=>t.date.startsWith(k)).sort((a,b)=>a.date.localeCompare(b.date));
+  const cats={};tx.filter(t=>t.type==='out').forEach(t=>cats[t.cat]=(cats[t.cat]||0)+t.amount);
+  const over=S.apts.map(a=>({a,...aptStat(a)})).filter(x=>x.bal>0).sort((x,y)=>y.bal-x.bal);
+  const prior=S.tx.filter(t=>t.date<k);const open=sum(prior,'in')-sum(prior,'out');
+  return{k,tx,inc:sum(tx,'in'),exp:sum(tx,'out'),cats,over,open}}
+function repView(){const d=repData();const maxc=Math.max(1,...Object.values(d.cats));
+  return`<div class="card"><div class="seg"><button data-m="month" class="${repMode==='month'?'on':''}">شهري</button><button data-m="year" class="${repMode==='year'?'on':''}">سنوي</button></div>
+  ${repMode==='month'?`<label>الشهر</label><input type="month" id="r_m" value="${repMonth}">`:`<label>السنة</label><input type="number" id="r_y" value="${repYear}" min="2000" max="2100">`}</div>
+  <div class="grid"><div class="stat"><span>الإيرادات</span><b class="in">${money(d.inc)}</b></div><div class="stat"><span>المصروفات</span><b class="out">${money(d.exp)}</b></div><div class="stat"><span>صافي الفترة</span><b>${money(d.inc-d.exp)}</b></div><div class="stat"><span>رصيد بداية الفترة</span><b>${money(d.open)}</b></div></div>
+  <div class="card" style="margin-top:12px"><h2>المصروفات حسب البند</h2>${Object.keys(d.cats).length?Object.entries(d.cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${esc(c)}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${v/maxc*100}%"></i></div></div>`).join(''):'<div class="empty">مفيش مصروفات في الفترة دي</div>'}</div>
+  <div class="card"><h2>العمليات (${d.tx.length})</h2>${txList(d.tx,false)}</div>
+  <div class="card"><h2>المتأخرات حتى اليوم</h2>${d.over.length?d.over.map(x=>`<div class="row"><span>شقة ${esc(x.a.no)} ${esc(x.a.resident)}</span><span class="badge">${money(x.bal)}</span></div>`).join(''):'<div class="empty">مفيش متأخرات</div>'}</div>
+  <div style="display:flex;gap:8px"><button class="btn" id="r_pdf" style="flex:1">حفظ PDF / طباعة</button><button class="btn sec" id="r_wa" style="flex:1">مشاركة ملخص</button></div><p class="hint">لحفظ PDF اختر "حفظ كـ PDF" من شاشة الطباعة.</p>`}
+function bindRep(){document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{repMode=b.dataset.m;render()});
+  const m=$('#r_m');if(m)m.onchange=e=>{repMonth=e.target.value||curMonth();render()};const y=$('#r_y');if(y)y.onchange=e=>{repYear=e.target.value||repYear;render()};bindTx();
+  $('#r_pdf').onclick=printReport;$('#r_wa').onclick=()=>{const d=repData();const t=`تقرير ${S.cfg.name}\n${repMode==='month'?monthName(d.k):'سنة '+d.k}\nالإيرادات: ${fmt(d.inc)} ${S.cfg.cur}\nالمصروفات: ${fmt(d.exp)} ${S.cfg.cur}\nالصافي: ${fmt(d.inc-d.exp)} ${S.cfg.cur}\nعدد الشقق المتأخرة: ${d.over.length}`;
+    if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}
+function printReport(){const d=repData();const p=$('#printarea');
+  p.innerHTML=`<h1 style="margin:0">${esc(S.cfg.name)}</h1><h3 style="margin:4px 0 14px;color:#555">التقرير المالي ${repMode==='month'?monthName(d.k):'لسنة '+d.k}</h3>
+  <table><tr><th>إجمالي الإيرادات</th><td>${money(d.inc)}</td><th>إجمالي المصروفات</th><td>${money(d.exp)}</td></tr><tr><th>صافي الفترة</th><td>${money(d.inc-d.exp)}</td><th>رصيد بداية الفترة</th><td>${money(d.open)}</td></tr></table>
+  <h3>المصروفات حسب البند</h3><table>${Object.entries(d.cats).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${money(v)}</td></tr>`).join('')||'<tr><td>لا يوجد</td></tr>'}</table>
+  <h3>العمليات</h3><table><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th></tr>${d.tx.map(t=>`<tr><td>${t.date}</td><td>${t.type==='in'?'إيراد':'مصروف'}</td><td>${t.type==='in'?aptName(t.apt):esc(t.cat)}${t.note?' - '+esc(t.note):''}</td><td>${money(t.amount)}</td></tr>`).join('')}</table>
+  <h3>الشقق المتأخرة</h3><table>${d.over.map(x=>`<tr><td>شقة ${esc(x.a.no)}</td><td>${esc(x.a.resident)}</td><td>${money(x.bal)}</td></tr>`).join('')||'<tr><td>لا يوجد</td></tr>'}</table>
+  <p style="color:#777;font-size:12px">تاريخ الإصدار: ${today()}</p>`;window.print()}
+
+/* ---------- settings ---------- */
+function setView(){return`<div class="card"><h2>الحساب</h2>${sess?`<div class="row"><span>${esc(sess.email)}</span><span class="badge ok">متصل</span></div><p class="hint">${esc(trialText())}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm" id="x_sync">مزامنة الآن</button><button class="btn sec sm" id="x_pw">تغيير كلمة السر</button><button class="btn dng sm" id="x_out">تسجيل الخروج</button><button class="btn dng sm" id="x_del">حذف حسابي نهائياً</button></div>`:`<p class="hint">أنت بتستخدم التطبيق بدون حساب. بياناتك على الجهاز ده بس.</p><button class="btn block" id="x_login">إنشاء حساب / تسجيل دخول (3 شهور مجانًا)</button>`}</div>
+  <div class="card"><h2>بيانات العمارة</h2><label>اسم العمارة</label><input id="c_name" value="${esc(S.cfg.name)}"><div class="two"><div><label>العملة</label><input id="c_cur" value="${esc(S.cfg.cur)}"></div><div><label>الشهرية الافتراضية</label><input id="c_fee" type="number" inputmode="decimal" value="${S.cfg.fee}"></div></div>
+  <label>أول شهر لحساب الشهريات</label><input id="c_st" type="month" value="${S.cfg.start}"><button class="btn block" id="c_ok" style="margin-top:12px">حفظ</button></div>
+  <div class="card"><h2>نسخة احتياطية</h2><p class="hint">بياناتك محفوظة على جهازك فقط. خد نسخة احتياطية من وقت للتاني، وتقدر تنقل بيانات من جهاز لجهاز بنفس الملف.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="c_ex">تصدير نسخة (JSON)</button><button class="btn sec" id="c_im">استعادة نسخة</button></div><input type="file" id="c_f" accept=".json,application/json" hidden></div>
+  <div class="card"><h2>تثبيت التطبيق</h2><p class="hint">من قائمة المتصفح اختر "إضافة إلى الشاشة الرئيسية" (آيفون: زر المشاركة ثم Add to Home Screen) وهيشتغل زي أي تطبيق وبدون إنترنت.</p></div>
+  <div class="card"><button class="btn dng block" id="c_rs">مسح كل البيانات</button></div>`}
+function bindSet(){const xo=$('#x_out');if(xo)xo.onclick=logout;const xd=$('#x_del');if(xd)xd.onclick=delAccount;const xs=$('#x_sync');if(xs)xs.onclick=async()=>{await syncNow();toast(syncState==='ok'?'تمت المزامنة':'تعذرت المزامنة، اتأكد من الإنترنت')};
+  const xl=$('#x_login');if(xl)xl.onclick=()=>{localStorage.removeItem('emarty.skip');skipAuth=false;authMode='up';render()};
+  const xp=$('#x_pw');if(xp)xp.onclick=()=>{const m=modal(`<h2>تغيير كلمة السر</h2><label>كلمة السر الجديدة (6 حروف على الأقل)</label><input id="n_pw" type="password" dir="ltr"><div id="n_err" class="hint" style="color:var(--red)"></div><button class="btn block" id="n_ok" style="margin-top:10px">حفظ</button>`);
+    m.querySelector('#n_ok').onclick=async()=>{try{await refresh();await sb('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:m.querySelector('#n_pw').value})});closeModal();toast('تم تغيير كلمة السر')}catch(e){m.querySelector('#n_err').textContent=arErr(e)}}};
+$('#c_ok').onclick=()=>{S.cfg.name=$('#c_name').value.trim()||S.cfg.name;S.cfg.cur=$('#c_cur').value.trim()||'ر.س';S.cfg.fee=+$('#c_fee').value||0;S.cfg.start=$('#c_st').value||S.cfg.start;S.cfg.u=Date.now();save();toast('تم الحفظ');render()};
+  $('#c_ex').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='emarty-backup-'+today()+'.json';a.click()};
+  $('#c_im').onclick=()=>$('#c_f').click();$('#c_f').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.cfg||!o.apts||!o.tx)throw 0;if(confirm('الاستعادة هتستبدل البيانات الحالية. متأكد؟')){o.del=o.del||{};o.owner=S.owner;S=o;save();render()}}catch(x){alert('الملف مش نسخة صحيحة')}};r.readAsText(f)};
+  $('#c_rs').onclick=()=>{if(confirm('هتمسح كل البيانات نهائياً. متأكد؟')&&confirm('تأكيد أخير: مسح كل شيء؟')){localStorage.removeItem(KEY);S=load();tab='home';render()}}}
+
+
+/* ---------- v3 pages ---------- */
+function repHub(){return`<h2 class="sec-t">تقارير العمارة</h2>
+<button class="lnk" data-rh="apts"><span class="i">🏢</span><span style="flex:1">حالة سداد الشقق</span><span class="a">‹</span></button>
+<button class="lnk" data-rh="month"><span class="i">📘</span><span style="flex:1">التقرير الشهري للعمارة</span><span class="a">‹</span></button>
+<button class="lnk" data-rh="year"><span class="i">📅</span><span style="flex:1">التقرير السنوي للعمارة</span><span class="a">‹</span></button>
+<h2 class="sec-t">تقارير التحصيلات</h2>
+<button class="lnk" data-rh="over"><span class="i">💵</span><span style="flex:1">نظرة عامة على التحصيلات</span><span class="a">‹</span></button>
+<button class="lnk" data-rh="odue"><span class="i">⭐</span><span style="flex:1">المستحقات الأخرى</span><span class="a">‹</span></button>
+<button class="lnk" data-rh="cols"><span class="i">🕘</span><span style="flex:1">سجل التحصيلات</span><span class="a">‹</span></button>`}
+function bindHub(){document.querySelectorAll('[data-rh]').forEach(b=>b.onclick=()=>{const k=b.dataset.rh;if(k==='apts')tab='apts';else if(k==='cols')tab='cols';else if(k==='odue')tab='odue';else if(k==='over'){repMode='year';tab='repm'}else{repMode=k;tab='repm'}render()})}
+function colsView(){const l=S.tx.filter(t=>t.type==='in').sort((a,b)=>b.ts-a.ts);return`<div class="card"><h2>سجل التحصيلات (${l.length})</h2>${txList(l,true)}</div>`}
+function moreView(){const L=(i,t,k,sub)=>`<button class="lnk" data-mo="${k}"><span class="i">${i}</span><span style="flex:1">${t}${sub?`<div class="s" style="font-weight:400;font-size:12px;color:var(--mu)">${sub}</div>`:''}</span><span class="a">‹</span></button>`;
+ return`<div class="hero"><small>حسابك</small><div style="font-size:18px;font-weight:700">${esc(S.cfg.name||'عمارتي')}</div><small>${sess?esc(sess.email):'بدون حساب (بيانات على الجهاز)'}</small></div>
+<h2 class="sec-t">إدارة العمارة</h2>${L('🏢','الشقق والسكان','apts')}${L('📢','الإشعارات والإعلانات','notices')}${L('🗳️','استطلاعات الرأي','polls')}${L('📞','أرقام وخدمات تهمك','nums')}${L('📜','لوائح العمارة','rules')}
+<h2 class="sec-t">طلبات السكان</h2>${L('💳','بلاغات الدفع بانتظار التأكيد ('+S.claims.filter(c=>c.status==='new').length+')','claims')}${L('🛠️','طلبات الصيانة ('+S.maints.filter(c=>c.status==='new').length+')','maints')}
+<h2 class="sec-t">المال</h2>${L('🔁','المصروفات المتكررة','recur')}${L('⭐','التحصيلات الاستثنائية','extra')}${L('🏷️','فئات المصروفات','cats')}${L('🏦','الرصيد الافتتاحي والوديعة','open')}${L('🕘','سجل التحصيلات','cols')}${L('📘','التقارير','rep')}
+<h2 class="sec-t">النمو</h2>${L('👥','فريق الإدارة والأعضاء','bld','الشركاء والسكان')}${L('🤝','المبنى المشترك (الشركاء والسكان)','bld',BLD?esc(BLD.name):'اشتغلوا كلكم على نفس البيانات')}${L('🎁','الباقات والاشتراك','plans')}${L('🎁','ادعُ عمارة أو سكان','inv','شارك رابط التطبيق')}
+<h2 class="sec-t">مساعدة</h2>${L('📥','استيراد البيانات والنسخ الاحتياطي','import')}${L('🧭','جولة في التطبيق','tour')}${L('💬','الدعم والاقتراحات','sup')}${L('🔒','سياسة الخصوصية','priv')}
+<h2 class="sec-t">الإعدادات</h2>${L('⚙️','إعدادات التطبيق والحساب','set')}`}
+function bindMore(){document.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{const k=b.dataset.mo;if(k==='inv'){flag('inv');shareText('انضم لإدارة عمارتنا على تطبيق عمارتي: '+APPURL);toast('تم نسخ الرابط')}else{tab=k;render()}})}
+function addItem(list,o){S[list].push({id:uid(),u:Date.now(),...o});save()}
+function delItem(list,id){S[list]=S[list].filter(x=>x.id!==id);S.del[id]=Date.now();save()}
+function updItem(list,id,o){const x=S[list].find(i=>i.id===id);if(x){Object.assign(x,o,{u:Date.now()});save()}}
+/* notices */
+function noticesView(){const l=S.notices.slice().sort((a,b)=>b.u-a.u);return`<div class="card"><h2>الإشعارات والإعلانات</h2><button class="btn block" id="n_add">+ إشعار جديد</button></div>${l.length?l.map(n=>`<div class="card"><b>${esc(n.title)}</b><div class="hint">${esc(n.date||'')}</div><p style="white-space:pre-wrap;margin:8px 0">${esc(n.text)}</p><div style="display:flex;gap:8px"><button class="btn sm" data-ns="${n.id}">إرسال / مشاركة</button><button class="btn sec sm" data-ne="${n.id}">تعديل</button><button class="btn dng sm" data-nd="${n.id}">حذف</button></div></div>`).join(''):'<div class="empty">لسه مفيش إشعارات</div>'}<p class="hint">الإرسال بيتم بمشاركة النص على واتساب أو أي تطبيق (النسخة المجانية مفيهاش إشعارات تلقائية للسكان).</p>`}
+function noticeForm(id){const n=S.notices.find(x=>x.id===id)||{title:'',text:''};const m=modal(`<h2>${id?'تعديل':'إشعار جديد'}</h2><label>العنوان</label><input id="f_t" value="${esc(n.title)}" placeholder="مثال: انقطاع المياه"><label>النص</label><textarea id="f_x" rows="5">${esc(n.text)}</textarea><button class="btn block" id="f_ok" style="margin-top:12px">حفظ</button>`);
+  m.querySelector('#f_ok').onclick=()=>{const t=m.querySelector('#f_t').value.trim(),x=m.querySelector('#f_x').value.trim();if(!t||!x){alert('اكتب العنوان والنص');return}if(id)updItem('notices',id,{title:t,text:x});else addItem('notices',{title:t,text:x,date:today()});closeModal();render()}}
+function bindNotices(){$('#n_add').onclick=()=>noticeForm();document.querySelectorAll('[data-ne]').forEach(b=>b.onclick=()=>noticeForm(b.dataset.ne));document.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{if(confirm('حذف الإشعار؟')){delItem('notices',b.dataset.nd);render()}});document.querySelectorAll('[data-ns]').forEach(b=>b.onclick=()=>{const n=S.notices.find(x=>x.id===b.dataset.ns);shareText('📢 '+S.cfg.name+'\n'+n.title+'\n'+n.text)})}
+/* polls */
+function pollsView(){const l=S.polls.slice().sort((a,b)=>b.u-a.u);return`<div class="card"><h2>استطلاعات الرأي</h2><button class="btn block" id="p_add">+ استطلاع جديد</button></div>${l.length?l.map(p=>{const v=Object.assign({},p.votes||{});S.votes.filter(x=>x.poll===p.id).forEach(x=>{v[x.by]=x.opt});const tot=Object.keys(v).length;return`<div class="card"><b>${esc(p.q)}</b><div class="hint">${tot} صوت من ${S.apts.length} شقة ${p.closed?'• مغلق':''}</div>${p.opts.map((o,i)=>{const c=Object.values(v).filter(x=>x===i).length;return`<div class="pv"><div class="l"><span>${esc(o)}</span><span>${c}</span></div><div class="bar"><i style="width:${tot?Math.round(c/tot*100):0}%"></i></div></div>`}).join('')}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${p.closed?'':`<button class="btn sm" data-pv="${p.id}">تسجيل صوت شقة</button>`}<button class="btn sec sm" data-ps="${p.id}">مشاركة</button><button class="btn sec sm" data-pc="${p.id}">${p.closed?'إعادة فتح':'إغلاق'}</button><button class="btn dng sm" data-pd="${p.id}">حذف</button></div></div>`}).join(''):'<div class="empty">لسه مفيش استطلاعات</div>'}<p class="hint">أنت اللي بتسجّل صوت كل شقة (السكان مش بيصوّتوا من تطبيقهم في النسخة المجانية).</p>`}
+function bindPolls(){$('#p_add').onclick=()=>{const m=modal(`<h2>استطلاع جديد</h2><label>السؤال</label><input id="f_q" placeholder="مثال: نغيّر شركة النظافة؟"><label>الخيارات (كل خيار في سطر)</label><textarea id="f_o" rows="4">موافق\nغير موافق</textarea><button class="btn block" id="f_ok" style="margin-top:12px">إنشاء</button>`);
+  m.querySelector('#f_ok').onclick=()=>{const q=m.querySelector('#f_q').value.trim();const o=m.querySelector('#f_o').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!q||o.length<2){alert('اكتب السؤال وخيارين على الأقل');return}addItem('polls',{q,opts:o,votes:{},closed:0});closeModal();render()}};
+  document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{if(confirm('حذف الاستطلاع؟')){delItem('polls',b.dataset.pd);render()}});
+  document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const p=S.polls.find(x=>x.id===b.dataset.pc);updItem('polls',p.id,{closed:p.closed?0:1});render()});
+  document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const p=S.polls.find(x=>x.id===b.dataset.ps);shareText('🗳️ '+S.cfg.name+'\n'+p.q+'\n'+p.opts.map((o,i)=>(i+1)+'. '+o).join('\n')+'\nرد برقم الخيار واسم الشقة')});
+  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const p=S.polls.find(x=>x.id===b.dataset.pv);const m=modal(`<h2>${esc(p.q)}</h2><label>الشقة</label><select id="v_a">${S.apts.slice().sort((a,b)=>String(a.no).localeCompare(String(b.no),'ar',{numeric:true})).map(a=>`<option value="${a.id}">شقة ${esc(a.no)} ${a.resident?'- '+esc(a.resident):''}</option>`).join('')}</select><label>الاختيار</label><select id="v_o">${p.opts.map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('')}</select><button class="btn block" id="v_ok" style="margin-top:12px">تسجيل</button>`);
+    m.querySelector('#v_ok').onclick=()=>{const a=m.querySelector('#v_a').value;if(!a){alert('أضف شقق الأول');return}const v=Object.assign({},p.votes);v[a]=+m.querySelector('#v_o').value;updItem('polls',p.id,{votes:v});closeModal();render()}})}
+/* numbers */
+function numsView(){const l=S.nums.slice().sort((a,b)=>String(a.cat).localeCompare(String(b.cat),'ar'));return`<div class="card"><h2>أرقام وخدمات تهمك</h2><button class="btn block" id="u_add">+ رقم جديد</button></div>${l.length?`<div class="card">${l.map(n=>`<div class="row"><div><b>${esc(n.name)}</b><div class="s">${esc(n.cat||'')}</div></div><div style="display:flex;gap:6px"><a class="btn sm" href="tel:${esc(n.phone)}" style="text-decoration:none">اتصال</a><button class="btn sec sm" data-ue="${n.id}">تعديل</button><button class="btn dng sm" data-ud="${n.id}">حذف</button></div></div>`).join('')}</div>`:'<div class="empty">أضف أرقام السباك، الكهربائي، الحارس، الطوارئ...</div>'}`}
+function bindNums(){const form=id=>{const n=S.nums.find(x=>x.id===id)||{name:'',phone:'',cat:''};const m=modal(`<h2>${id?'تعديل':'رقم جديد'}</h2><label>الاسم</label><input id="f_n" value="${esc(n.name)}" placeholder="مثال: أبو محمد السباك"><label>رقم الجوال</label><input id="f_p" type="tel" dir="ltr" value="${esc(n.phone)}"><label>التصنيف</label><input id="f_c" value="${esc(n.cat)}" placeholder="سباك / كهربائي / طوارئ / حارس"><button class="btn block" id="f_ok" style="margin-top:12px">حفظ</button>`);
+  m.querySelector('#f_ok').onclick=()=>{const o={name:m.querySelector('#f_n').value.trim(),phone:norm(m.querySelector('#f_p').value).trim(),cat:m.querySelector('#f_c').value.trim()};if(!o.name||!o.phone){alert('اكتب الاسم والرقم');return}if(id)updItem('nums',id,o);else addItem('nums',o);closeModal();render()}};
+  $('#u_add').onclick=()=>form();document.querySelectorAll('[data-ue]').forEach(b=>b.onclick=()=>form(b.dataset.ue));document.querySelectorAll('[data-ud]').forEach(b=>b.onclick=()=>{if(confirm('حذف الرقم؟')){delItem('nums',b.dataset.ud);render()}})}
+/* rules */
+function rulesView(){const l=S.rules.slice().sort((a,b)=>(a.n||0)-(b.n||0));return`<div class="card"><h2>لوائح العمارة</h2><button class="btn block" id="r_add">+ بند جديد</button></div>${l.length?`<div class="card">${l.map((r,i)=>`<div class="row"><div style="white-space:pre-wrap"><b>${i+1}.</b> ${esc(r.text)}</div><div style="display:flex;gap:6px"><button class="btn sec sm" data-re="${r.id}">تعديل</button><button class="btn dng sm" data-rd="${r.id}">حذف</button></div></div>`).join('')}<button class="btn sec block" id="r_sh" style="margin-top:10px">مشاركة اللوائح</button></div>`:'<div class="empty">اكتب قواعد العمارة (الهدوء، النظافة، مواعيد الدفع...)</div>'}`}
+function bindRules(){const form=id=>{const r=S.rules.find(x=>x.id===id)||{text:''};const m=modal(`<h2>${id?'تعديل البند':'بند جديد'}</h2><textarea id="f_t" rows="4">${esc(r.text)}</textarea><button class="btn block" id="f_ok" style="margin-top:12px">حفظ</button>`);
+  m.querySelector('#f_ok').onclick=()=>{const t=m.querySelector('#f_t').value.trim();if(!t)return;if(id)updItem('rules',id,{text:t});else addItem('rules',{text:t,n:Date.now()});closeModal();render()}};
+  $('#r_add').onclick=()=>form();document.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>form(b.dataset.re));document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{if(confirm('حذف البند؟')){delItem('rules',b.dataset.rd);render()}});const sh=$('#r_sh');if(sh)sh.onclick=()=>shareText('📜 لوائح '+S.cfg.name+'\n'+S.rules.slice().sort((a,b)=>(a.n||0)-(b.n||0)).map((r,i)=>(i+1)+'. '+r.text).join('\n'))}
+
+/* ---------- shared building ---------- */
+let BLD=null;try{BLD=JSON.parse(localStorage.getItem('emarty.bld'))}catch(e){}
+let pushed={};try{pushed=JSON.parse(localStorage.getItem('emarty.pushed')||'{}')}catch(e){}
+function setBld(b){BLD=b;if(b)localStorage.setItem('emarty.bld',JSON.stringify(b));else{localStorage.removeItem('emarty.bld');localStorage.removeItem('emarty.lp');localStorage.removeItem('emarty.pushed');pushed={}}}
+const KINDS={apts:'apt',tx:'tx',notices:'notice',polls:'poll',nums:'num',rules:'rule',votes:'vote',claims:'claim',maints:'maint',recur:'recur',extra:'extra',cats:'cat'};
+async function syncBld(quiet){if(syncBusy)return;syncBusy=true;syncState='busy';paintSync();
+ try{await refresh();if(!sess)throw new Error('signed out');
+  const lp=localStorage.getItem('emarty.lp')||'1970-01-01T00:00:00Z';
+  const rows=await sb('/rest/v1/items?select=id,kind,data,deleted,updated_at&building_id=eq.'+BLD.id+'&updated_at=gt.'+encodeURIComponent(lp)+'&order=updated_at.asc&limit=1000');
+  let ch=false,maxT=lp;
+  for(const r of rows){const d=r.data||{};if(r.updated_at>maxT)maxT=r.updated_at;
+   if(r.deleted){for(const l of Object.keys(KINDS)){if(S[l].some(x=>x.id===r.id)){S[l]=S[l].filter(x=>x.id!==r.id);ch=true}}S.del[r.id]=Math.max(S.del[r.id]||0,d.u||1);pushed[r.id]=S.del[r.id];continue}
+   if(r.kind==='cfg'){if((d.u||0)>(S.cfg.u||0)||!S.cfg.setup){S.cfg=d;ch=true}pushed.cfg=Math.max(pushed.cfg||0,d.u||0);continue}
+   const l=Object.keys(KINDS).find(k=>KINDS[k]===r.kind);if(!l)continue;
+   const i=S[l].findIndex(x=>x.id===r.id);
+   if(i<0){if(!(S.del[r.id]>=(d.u||0)&&S.del[r.id]>0)){S[l].push(d);ch=true}}else if((d.u||0)>(S[l][i].u||0)){S[l][i]=d;ch=true}
+   pushed[r.id]=Math.max(pushed[r.id]||0,d.u||0)}
+  const out=[];
+  for(const [l,k] of Object.entries(KINDS))for(const x of S[l]){if(!x.u)x.u=Date.now();if(x.u>(pushed[x.id]||0))out.push({building_id:BLD.id,id:x.id,kind:k,data:x,deleted:false})}
+  for(const [id,t] of Object.entries(S.del))if(t>(pushed[id]||0))out.push({building_id:BLD.id,id,kind:'del',data:{u:t},deleted:true});
+  if(S.cfg.setup&&(S.cfg.u||0)>(pushed.cfg||0))out.push({building_id:BLD.id,id:'cfg',kind:'cfg',data:S.cfg,deleted:false});
+  if(out.length){await sb('/rest/v1/items',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(out)});
+   out.forEach(o=>{pushed[o.id]=o.deleted?o.data.u:(o.id==='cfg'?S.cfg.u:o.data.u)})}
+  localStorage.setItem('emarty.lp',maxT);localStorage.setItem('emarty.pushed',JSON.stringify(pushed));
+  save(true);syncState='ok';if(ch&&!quiet)render();else if(ch&&['home','apts','rep','repm','cols','notices','polls','nums','rules'].includes(tab)&&!$('#mdl'))render()}
+ catch(e){syncState=(e.message==='signed out')?'off':'err'}
+ finally{syncBusy=false;paintSync()}}
+async function bldRefresh(){if(!sess)return;try{const b=await sb('/rest/v1/rpc/my_building',{method:'POST',body:'{}'});
+  if(!b){if(BLD){setBld(null);render()}return}
+  const was=BLD&&BLD.status;setBld(b);if(b.status==='active'&&was!=='active'){await syncBld(true);render()}else if(was!==b.status)render()}catch(e){}}
+setInterval(()=>{if(document.hidden||!sess)return;if(BLD&&BLD.status==='active')syncNow(true);else if(BLD&&BLD.status==='pending')bldRefresh()},8000);
+async function bldMembers(){return sb('/rest/v1/members?select=user_id,email,name,role,status,apt_id&building_id=eq.'+BLD.id+'&order=created_at.asc')}
+function bldView(){if(!sess)return`<div class="card"><h2>المبنى المشترك</h2><p class="hint">سجّل دخولك بحسابك الأول عشان تقدر تنشئ مبنى مشترك أو تنضم لمبنى.</p><button class="btn block" id="x_login">تسجيل دخول / إنشاء حساب</button></div>`;
+ if(!BLD)return`<div class="card"><h2>المبنى المشترك</h2><p class="hint">اعمل مبنى واحد مشترك بين الإخوة (أو الملاك): كل واحد بحسابه، وأي تعديل يظهر للكل تلقائياً (خلال ثواني).</p><button class="btn block" id="b_new">إنشاء مبنى مشترك (أنا المالك)</button><p class="hint" style="margin-top:14px">أو انضم لمبنى موجود بالكود اللي أخدته من المالك:</p><label>كود المبنى</label><input id="b_code" dir="ltr" placeholder="مثال: a1b2c3d4"><label>صفتك</label><select id="b_role"><option value="admin">شريك / مدير (يعدّل كل حاجة)</option><option value="resident">ساكن</option></select><button class="btn sec block" id="b_join" style="margin-top:10px">طلب انضمام</button><p class="hint">بياناتك المحلية الحالية هتتحذف من الجهاز ده لما طلبك يتقبل (وتتحمّل بيانات المبنى).</p></div>`;
+ if(BLD.status!=='active')return`<div class="card"><h2>${esc(BLD.name)}</h2><p>طلب الانضمام قيد موافقة المالك ⏳</p><button class="btn sec sm" id="b_chk">تحديث الحالة</button> <button class="btn dng sm" id="b_leave">إلغاء الطلب</button></div>`;
+ return`<div class="card"><h2>${esc(BLD.name)}</h2><div class="row"><span>صفتك</span><b>${({owner:'مالك',admin:'شريك / مدير',resident:'ساكن'})[BLD.role]}</b></div>${BLD.join_code?`<div class="row"><span>كود الانضمام</span><b dir="ltr" id="b_cd">${esc(BLD.join_code)}</b></div><button class="btn sec sm" id="b_share">مشاركة الكود</button>`:''}<p class="hint">المزامنة تلقائية كل ~8 ثواني. لو اتعدّل نفس السجل من اتنين في نفس اللحظة، آخر تعديل بيكسب لكن بس على السجل ده (مش على كل البيانات).</p></div>
+ ${(BLD.role==='owner'||BLD.role==='admin')?`<div class="card"><h2>الأعضاء</h2><div id="b_mem" class="hint">جاري التحميل...</div></div>`:''}
+ <div class="card"><button class="btn dng sm" id="b_leave">${BLD.role==='owner'?'فك الارتباط عن المبنى (على الجهاز ده)':'مغادرة المبنى'}</button></div>`}
+async function bindBld(){const g=id=>document.getElementById(id);
+ if(g('x_login'))g('x_login').onclick=()=>{localStorage.removeItem('emarty.skip');skipAuth=false;authMode='up';render()};
+ if(g('b_new'))g('b_new').onclick=async()=>{const n=prompt('اسم المبنى',S.cfg.name||'');if(!n)return;try{await refresh();const b=await sb('/rest/v1/rpc/create_building',{method:'POST',body:JSON.stringify({p_name:n,p_email:sess.email})});setBld({id:b.id,name:b.name,join_code:b.join_code,role:'owner',status:'active'});await syncBld(true);render();toast('تم إنشاء المبنى. شارك الكود مع الشركاء')}catch(e){alert(arErr(e))}};
+ if(g('b_join'))g('b_join').onclick=async()=>{const c=g('b_code').value.trim();if(!c)return;try{await refresh();const b=await sb('/rest/v1/rpc/join_building',{method:'POST',body:JSON.stringify({p_code:c,p_role:g('b_role').value,p_email:sess.email,p_name:''})});setBld({id:b.id,name:b.name,role:g('b_role').value,status:'pending'});render();toast('تم إرسال الطلب للمالك')}catch(e){alert(arErr(e))}};
+ if(g('b_chk'))g('b_chk').onclick=async()=>{await bldRefresh();toast(BLD&&BLD.status==='active'?'تم قبولك':'لسه في انتظار الموافقة')};
+ if(g('b_leave'))g('b_leave').onclick=async()=>{if(!confirm('تأكيد؟ هتفقد الوصول لبيانات المبنى على الجهاز ده.'))return;try{await sb('/rest/v1/members?building_id=eq.'+BLD.id+'&user_id=eq.'+sess.uid,{method:'DELETE',headers:{Prefer:'return=minimal'}})}catch(e){}setBld(null);S=load0();save(true);render()};
+ if(g('b_share'))g('b_share').onclick=()=>shareText('انضم لمبنى '+BLD.name+' على تطبيق عمارتي. كود الانضمام: '+BLD.join_code+'\n'+APPURL);
+ if(g('b_mem')){try{const m=await bldMembers();g('b_mem').innerHTML=m.map(x=>`<div class="row"><div>${esc(x.email||'')}<div class="s">${({owner:'مالك',admin:'شريك / مدير',resident:'ساكن'})[x.role]} • ${x.status==='active'?'مفعّل':'بانتظار الموافقة'}</div></div>${x.role==='resident'&&x.status==='active'?`<select data-la="${x.user_id}" style="width:auto"><option value="">اربط بشقة</option>${S.apts.map(a=>`<option value="${a.id}" ${x.apt_id===a.id?'selected':''}>شقة ${esc(a.no)}</option>`).join('')}</select>`:''}${x.user_id===sess.uid?'':(x.status!=='active'?`<button class="btn sm" data-ap="${x.user_id}">قبول</button>`:'')+` <button class="btn dng sm" data-rm="${x.user_id}">إزالة</button>`}</div>`).join('');
+   g('b_mem').querySelectorAll('[data-la]').forEach(sl=>sl.onchange=async()=>{await sb('/rest/v1/members?building_id=eq.'+BLD.id+'&user_id=eq.'+sl.dataset.la,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({apt_id:sl.value||null})});toast('تم ربط الساكن بالشقة')});
+   g('b_mem').querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{await sb('/rest/v1/members?building_id=eq.'+BLD.id+'&user_id=eq.'+b.dataset.ap,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'active'})});render()});
+   g('b_mem').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(confirm('إزالة العضو؟')){await sb('/rest/v1/members?building_id=eq.'+BLD.id+'&user_id=eq.'+b.dataset.rm,{method:'DELETE',headers:{Prefer:'return=minimal'}});render()}})}catch(e){g('b_mem').textContent='تعذر تحميل الأعضاء'}}}
+
+
+/* ---------- resident ---------- */
+function myAptObj(){return S.apts[0]||null}
+function rhomeView(){const a=myAptObj();const st=a?aptStat(a):null;const tx=a?S.tx.filter(t=>t.apt===a.id).sort((x,y)=>y.ts-x.ts):[];
+ return`<div class="hero"><small>${esc(BLD.name)}</small><div style="font-size:20px;font-weight:700">${a?'شقة '+esc(a.no):'أهلاً بك'}</div><small>${a&&a.resident?esc(a.resident):''}</small></div>
+ ${a?`<div class="grid"><div class="stat"><span>المطلوب حتى الآن</span><b>${money(st.due)}</b></div><div class="stat"><span>المسدد</span><b class="in">${money(st.paid)}</b></div></div><div class="stat" style="margin-top:10px"><span>المتبقي عليك</span><b class="${st.bal>0?'warn':'in'}">${money(Math.max(0,st.bal))}</b></div>`:`<div class="card hint">لسه المدير ما ربطش حسابك بشقة. هتظهر بياناتك أول ما يربطها.</div>`}
+ <div class="qa" style="margin-top:12px"><button data-rq="claim"><i>💳</i>بلّغ عن دفع</button><button data-rq="maint"><i>🛠️</i>طلب صيانة</button></div>
+ <div class="card"><h2>آخر مدفوعاتي</h2>${tx.length?tx.slice(0,10).map(t=>`<div class="row"><span>${esc(t.date)}</span><b class="in">${money(t.amount)}</b></div>`).join(''):'<div class="empty">لا يوجد</div>'}</div>
+ <div class="card"><h2>طلباتي</h2>${[...S.claims,...S.maints].filter(x=>x.by===sess.uid).sort((a,b)=>b.u-a.u).map(x=>`<div class="row"><div>${x.k==='claim'?'بلاغ دفع: '+money(x.amount):'صيانة: '+esc(x.text)}<div class="s">${esc(x.date||'')}</div></div><span class="badge ${x.status==='done'?'ok':''}">${({new:'جديد',done:'تم'})[x.status]||x.status}</span></div>`).join('')||'<div class="empty">لا توجد طلبات</div>'}</div>`}
+function bindRhome(){document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const k=b.dataset.rq;const m=modal(`<h2>${k==='claim'?'بلاغ عن دفع':'طلب صيانة'}</h2>${k==='claim'?'<label>المبلغ</label><input id="q_a" type="number" inputmode="decimal"><label>ملاحظة</label><input id="q_n">':'<label>وصف المشكلة</label><textarea id="q_t" rows="4"></textarea>'}<button class="btn block" id="q_ok" style="margin-top:12px">إرسال</button>`);
+ m.querySelector('#q_ok').onclick=()=>{const o={k,by:sess.uid,apt:(myAptObj()||{}).no||'',date:today(),status:'new'};if(k==='claim'){o.amount=+m.querySelector('#q_a').value;o.note=m.querySelector('#q_n').value;if(!o.amount)return}else{o.text=m.querySelector('#q_t').value.trim();if(!o.text)return}addItem(k==='claim'?'claims':'maints',o);closeModal();render();scheduleSync()}})}
+function rnotView(){return S.notices.length?S.notices.slice().sort((a,b)=>b.u-a.u).map(n=>`<div class="card"><b>${esc(n.title)}</b><div class="hint">${esc(n.date||'')}</div><p style="white-space:pre-wrap">${esc(n.text)}</p></div>`).join(''):'<div class="empty">لا توجد إشعارات</div>'}
+function rpollView(){return S.polls.length?S.polls.slice().sort((a,b)=>b.u-a.u).map(p=>{const v=Object.assign({},p.votes||{});S.votes.filter(x=>x.poll===p.id).forEach(x=>{v[x.by]=x.opt});const tot=Object.keys(v).length;const mine=v[sess.uid];return`<div class="card"><b>${esc(p.q)}</b><div class="hint">${tot} صوت ${p.closed?'• مغلق':''}</div>${p.opts.map((o,i)=>{const c=Object.values(v).filter(x=>x===i).length;return`<div class="pv"><div class="l"><span>${esc(o)} ${mine===i?'✓':''}</span><span>${c}</span></div><div class="bar"><i style="width:${tot?Math.round(c/tot*100):0}%"></i></div></div>${p.closed?'':`<button class="btn sec sm" data-rv="${p.id}|${i}">صوّت</button>`}`}).join('')}</div>`}).join(''):'<div class="empty">لا توجد استطلاعات</div>'}
+function bindRpoll(){document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const [pid,i]=b.dataset.rv.split('|');const id='vote:'+pid+':'+sess.uid;const ex=S.votes.find(x=>x.id===id);if(ex){ex.opt=+i;ex.u=Date.now()}else S.votes.push({id,poll:pid,opt:+i,by:sess.uid,u:Date.now()});save();render()})}
+function rmoreView(){const L=(i,t,k)=>`<button class="lnk" data-mo="${k}"><span class="i">${i}</span><span style="flex:1">${t}</span><span class="a">‹</span></button>`;return L('📞','أرقام وخدمات تهمك','rnums')+L('📜','لوائح العمارة','rrules')+L('🤝','المبنى والحساب','bld')+`<div class="card"><button class="btn dng sm" id="x_out">تسجيل الخروج</button></div>`}
+function bindRmore(){document.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{tab=b.dataset.mo;render()});$('#x_out').onclick=logout}
+function rnumsView(){return S.nums.length?`<div class="card">${S.nums.map(n=>`<div class="row"><div><b>${esc(n.name)}</b><div class="s">${esc(n.cat||'')}</div></div><a class="btn sm" href="tel:${esc(n.phone)}" style="text-decoration:none">اتصال</a></div>`).join('')}</div>`:'<div class="empty">لا توجد أرقام</div>'}
+function rrulesView(){return S.rules.length?`<div class="card">${S.rules.slice().sort((a,b)=>(a.n||0)-(b.n||0)).map((r,i)=>`<div class="row"><div style="white-space:pre-wrap"><b>${i+1}.</b> ${esc(r.text)}</div></div>`).join('')}</div>`:'<div class="empty">لا توجد لوائح</div>'}
+const nop=()=>{};
+
+function inboxView(kind){const l=(kind==='claims'?S.claims:S.maints).slice().sort((a,b)=>b.u-a.u);return`<div class="card"><h2>${kind==='claims'?'بلاغات الدفع':'طلبات الصيانة'}</h2>${l.length?l.map(x=>`<div class="row"><div><b>شقة ${esc(x.apt||'؟')}</b> ${x.k==='claim'?money(x.amount):esc(x.text)}<div class="s">${esc(x.date||'')} ${esc(x.note||'')}</div></div><div style="display:flex;gap:6px">${x.status==='new'?`<button class="btn sm" data-ix="${kind}|${x.id}">${x.k==='claim'?'تأكيد وتسجيل':'تم'}</button>`:'<span class="badge ok">تم</span>'}</div></div>`).join(''):'<div class="empty">لا يوجد</div>'}</div>`}
+function bindInbox(kind){document.querySelectorAll('[data-ix]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.ix.split('|');const x=S[k].find(i=>i.id===id);if(x.k==='claim'){const a=S.apts.find(p=>String(p.no)===String(x.apt));if(!a){alert('الشقة مش موجودة في القائمة');return}S.tx.push({id:uid(),type:'in',apt:a.id,amount:x.amount,date:today(),ts:Date.now(),u:Date.now(),cat:'',note:'تأكيد بلاغ الساكن'})}x.status='done';x.u=Date.now();save();render()})}
+
+/* ---------- finance extras ---------- */
+function recurView(){return`<div class="card"><h2>المصروفات المتكررة</h2><button class="btn block" id="r_add">+ مصروف متكرر</button><p class="hint">بتتسجل كمصروف مرة واحدة لكل شهر لما تدوس "تسجيل هذا الشهر".</p></div>${S.recur.length?`<div class="card">${S.recur.map(r=>{const id='rx:'+r.id+':'+curMonth();const done=S.tx.some(t=>t.id===id);return`<div class="row"><div><b>${esc(r.name)}</b><div class="s">${esc(r.cat||'')} • ${money(r.amount)}</div></div><div style="display:flex;gap:6px">${done?'<span class="badge ok">اتسجل</span>':`<button class="btn sm" data-rr="${r.id}">تسجيل هذا الشهر</button>`}<button class="btn dng sm" data-rd="${r.id}">حذف</button></div></div>`}).join('')}</div>`:'<div class="empty">مفيش مصروفات متكررة</div>'}`}
+function bindRecur(){$('#r_add').onclick=()=>{const m=modal(`<h2>مصروف متكرر</h2><label>الاسم</label><input id="f_n" placeholder="مثال: راتب الحارس"><label>التصنيف</label><select id="f_c">${expCats().map(c=>`<option>${esc(c)}</option>`).join('')}</select><label>المبلغ شهرياً</label><input id="f_a" type="number" inputmode="decimal"><button class="btn block" id="f_ok" style="margin-top:12px">حفظ</button>`);
+  m.querySelector('#f_ok').onclick=()=>{const o={name:m.querySelector('#f_n').value.trim(),cat:m.querySelector('#f_c').value,amount:+m.querySelector('#f_a').value};if(!o.name||!o.amount)return;addItem('recur',o);closeModal();render()}};
+  document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{if(confirm('حذف؟')){delItem('recur',b.dataset.rd);render()}});
+  document.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{const r=S.recur.find(x=>x.id===b.dataset.rr);const id='rx:'+r.id+':'+curMonth();if(S.tx.some(t=>t.id===id))return;S.tx.push({id,type:'out',cat:r.cat,amount:r.amount,date:today(),ts:Date.now(),u:Date.now(),note:r.name});save();render()})}
+function extraView(){return`<div class="card"><h2>التحصيلات الاستثنائية</h2><button class="btn block" id="x_add">+ تحصيل استثنائي</button><p class="hint">لمبالغ مرة واحدة (صيانة كبيرة، دهان...). مش بتدخل في حساب الشهريات.</p></div>${S.extra.map(x=>{const paid=S.tx.filter(t=>t.ex===x.id);const pa=new Set(paid.map(t=>t.apt));return`<div class="card"><b>${esc(x.title)}</b><div class="hint">${money(x.per)} على كل شقة • اتجمع ${money(paid.reduce((s,t)=>s+t.amount,0))} من ${money(x.per*S.apts.length)}</div>${S.apts.slice().sort((a,b)=>String(a.no).localeCompare(String(b.no),'ar',{numeric:true})).map(a=>`<div class="row"><span>شقة ${esc(a.no)} ${a.resident?'- '+esc(a.resident):''}</span>${pa.has(a.id)?'<span class="badge ok">دفع</span>':`<button class="btn sm" data-xp="${x.id}|${a.id}">تسجيل دفع</button>`}</div>`).join('')}<button class="btn dng sm" data-xd="${x.id}" style="margin-top:8px">حذف التحصيل</button></div>`}).join('')}`}
+function bindExtra(){$('#x_add').onclick=()=>{const m=modal(`<h2>تحصيل استثنائي</h2><label>العنوان</label><input id="f_t" placeholder="مثال: تصليح المصعد"><label>المبلغ على كل شقة</label><input id="f_a" type="number" inputmode="decimal"><button class="btn block" id="f_ok" style="margin-top:12px">إنشاء</button>`);
+  m.querySelector('#f_ok').onclick=()=>{const t=m.querySelector('#f_t').value.trim(),a=+m.querySelector('#f_a').value;if(!t||!a)return;addItem('extra',{title:t,per:a,date:today()});closeModal();render()}};
+  document.querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{if(confirm('حذف التحصيل؟ الدفعات المسجلة هتفضل في السجل.')){delItem('extra',b.dataset.xd);render()}});
+  document.querySelectorAll('[data-xp]').forEach(b=>b.onclick=()=>{const [x,a]=b.dataset.xp.split('|');const e=S.extra.find(i=>i.id===x);S.tx.push({id:uid(),type:'in',apt:a,ex:x,amount:e.per,date:today(),ts:Date.now(),u:Date.now(),cat:'',note:e.title});save();render()})}
+function catsView(){return`<div class="card"><h2>فئات المصروفات</h2><p class="hint">الفئات الأساسية: ${EXP_CATS.join('، ')}</p><label>فئة جديدة</label><div style="display:flex;gap:8px"><input id="c_n"><button class="btn" id="c_add">إضافة</button></div></div>${S.cats.length?`<div class="card">${S.cats.map(c=>`<div class="row"><span>${esc(c.name)}</span><button class="btn dng sm" data-cd="${c.id}">حذف</button></div>`).join('')}</div>`:''}`}
+function bindCats(){$('#c_add').onclick=()=>{const n=$('#c_n').value.trim();if(!n)return;addItem('cats',{name:n});render()};document.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{delItem('cats',b.dataset.cd);render()})}
+function openView(){return`<div class="card"><h2>الرصيد الافتتاحي والوديعة</h2><label>الرصيد الافتتاحي للصندوق (${esc(S.cfg.cur)})</label><input id="o_b" type="number" inputmode="decimal" value="${+S.cfg.open||0}"><label>وديعة / احتياطي (للعرض فقط)</label><input id="o_d" type="number" inputmode="decimal" value="${+S.cfg.deposit||0}"><button class="btn block" id="o_ok" style="margin-top:12px">حفظ</button><p class="hint">الرصيد الافتتاحي بيتضاف على رصيد الصندوق.</p></div>`}
+function bindOpen(){$('#o_ok').onclick=()=>{S.cfg.open=+$('#o_b').value||0;S.cfg.deposit=+$('#o_d').value||0;S.cfg.u=Date.now();save();toast('تم الحفظ')}}
+function plansView(){const t=trialInfo();return`<div class="card"><h2>الباقات والاشتراك</h2>${t?`<p>${esc(trialText())}</p>`:'<p class="hint">سجّل دخولك لبدء فترة التجربة المجانية (3 شهور).</p>'}<div class="row"><span>التجربة المجانية</span><b>3 شهور</b></div><div class="row"><span>بعد التجربة</span><b>اشتراك رمزي (قريباً)</b></div><p class="hint">الدفع الإلكتروني لسه مش مفعّل. الاستخدام بيفضل متاح.</p></div>`}
+
+
+function odueView(){const rows=[];S.extra.forEach(x=>{S.apts.forEach(a=>{if(!S.tx.some(t=>t.ex===x.id&&t.apt===a.id))rows.push({x,a})})});const tot=rows.reduce((s,r)=>s+(+r.x.per||0),0);
+  return`<div class="card"><h2>المستحقات الأخرى (غير الشهرية)</h2><p class="hint">المتبقي على الشقق من التحصيلات الاستثنائية: <b>${money(tot)}</b></p></div>${rows.length?`<div class="card">${rows.map(r=>`<div class="row"><div><b>شقة ${esc(r.a.no)}</b> ${r.a.resident?esc(r.a.resident):''}<div class="s">${esc(r.x.title)}</div></div><b>${money(r.x.per)}</b></div>`).join('')}</div>`:'<div class="empty">مفيش مستحقات أخرى</div>'}`}
+function importView(){return`<div class="card"><h2>استيراد بيانات الشقق</h2><p class="hint">الصق سطر لكل شقة بالشكل: رقم الشقة، اسم الساكن، الاشتراك الشهري (من إكسل أو واتساب). مثال:<br>1، أحمد، 200<br>2، سعد، 250</p><textarea id="i_t" rows="7" style="width:100%" placeholder="1، أحمد، 200"></textarea><button class="btn block" id="i_ok" style="margin-top:10px">استيراد</button></div><div class="card"><h2>نسخة احتياطية</h2><button class="btn sec block" id="i_ex">نسخ كل البيانات (نسخة احتياطية)</button><textarea id="i_b" rows="3" style="width:100%;margin-top:10px" placeholder="الصق نسخة احتياطية هنا لاسترجاعها"></textarea><button class="btn sec block" id="i_rs" style="margin-top:8px">استرجاع من نسخة</button></div>`}
+function bindImport(){$('#i_ok').onclick=()=>{const L=$('#i_t').value.split(/\n/).map(x=>x.trim()).filter(Boolean);let n=0;L.forEach(l=>{const c=l.split(/[,،\t;]/).map(x=>x.trim());if(!c[0])return;const T=Date.now();const ex=S.apts.find(a=>String(a.no)===c[0]);if(ex)return;S.apts.push({id:uid(),no:c[0],resident:c[1]||'',fee:+(c[2]||S.cfg.fee)||0,u:T});n++});save();toast('تم استيراد '+n+' شقة')};
+  $('#i_ex').onclick=()=>{shareText(JSON.stringify(S));toast('تم نسخ النسخة الاحتياطية')};
+  $('#i_rs').onclick=()=>{try{const o=JSON.parse($('#i_b').value);if(!o||!o.cfg||!Array.isArray(o.tx))throw 0;if(!confirm('الاسترجاع هيستبدل البيانات الحالية. متأكد؟'))return;S=Object.assign(load0(),o);save();render();toast('تم الاسترجاع')}catch(e){toast('النسخة غير صالحة')}}}
+function tourView(){const st=[['🏢','الشقق','ضيف الشقق وسكانها واشتراك كل شقة.'],['💵','التحصيل','سجّل أي دفعة من الشاشة الرئيسية أو من الإدخال الذكي، وهتطلع الإيصال.'],['🧾','المصروفات','سجّل المصروفات، والمتكررة منها بضغطة كل شهر.'],['📊','التقارير','حالة سداد الشقق، التقرير الشهري والسنوي.'],['📢','الإشعارات والاستطلاعات','أعلن للسكان واعمل تصويت.'],['🤝','المبنى المشترك','ادعُ إخوتك أو السكان بكود الانضمام وكلكم تشتغلوا على نفس البيانات.']];return`<div class="card"><h2>جولة سريعة في التطبيق</h2></div>`+st.map((x,i)=>`<div class="card"><div style="font-size:28px">${x[0]}</div><b>${i+1}. ${x[1]}</b><p class="hint">${x[2]}</p></div>`).join('')}
+function supView(){const m='mazaky2000@gmail.com';return`<div class="card"><h2>الدعم والاقتراحات</h2><p class="hint">اكتب مشكلتك أو اقتراحك وهنوصلك.</p><textarea id="s_t" rows="5" style="width:100%" placeholder="اكتب هنا..."></textarea><a class="btn block" id="s_ok" style="margin-top:10px;display:block;text-align:center" href="#">إرسال بالإيميل</a></div>`}
+function bindSup(){$('#s_ok').onclick=e=>{e.preventDefault();const t=encodeURIComponent($('#s_t').value||'');location.href='mailto:mazaky2000@gmail.com?subject='+encodeURIComponent('عمارتي - دعم واقتراحات')+'&body='+t}}
+
+const VIEWS={odue:[odueView,nop],import:[importView,bindImport],tour:[tourView,nop],sup:[supView,bindSup],recur:[recurView,bindRecur],extra:[extraView,bindExtra],cats:[catsView,bindCats],open:[openView,bindOpen],plans:[plansView,nop],claims:[()=>inboxView('claims'),()=>bindInbox('claims')],maints:[()=>inboxView('maints'),()=>bindInbox('maints')],rhome:[rhomeView,bindRhome],rnot:[rnotView,nop],rpoll:[rpollView,bindRpoll],rmore:[rmoreView,bindRmore],rnums:[rnumsView,nop],rrules:[rrulesView,nop],bld:[bldView,bindBld],home:[homeView,bindHome],apts:[aptsView,bindApts],rep:[repHub,bindHub],repm:[repView,bindRep],cols:[colsView,bindTx],more:[moreView,bindMore],notices:[noticesView,bindNotices],polls:[pollsView,bindPolls],nums:[numsView,bindNums],rules:[rulesView,bindRules],set:[setView,bindSet]};
+window.addEventListener('online',()=>scheduleSync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleSync()});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();if(sess){bldRefresh();syncNow()}
+</script>
+</body>
+</html>
